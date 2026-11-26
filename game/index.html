@@ -15,6 +15,7 @@
         <div class="compass-caret">▼</div>
         <div class="compass-window">
           <div id="compass-tape" class="compass-tape"></div>
+          <div id="compass-bug" class="compass-bug">◆</div>
         </div>
         <div class="compass-readout">HDG <span id="hud-hdg">042</span>°</div>
       </div>
@@ -30,7 +31,7 @@
         <div id="spd-ticks" class="tape-ticks"></div>
         <div class="tape-center-val"><span id="hud-spd">218</span></div>
       </div>
-      <div class="tape-sub">MACH <span id="hud-mach">0.33</span></div>
+      <div class="tape-sub">MACH <span id="hud-mach">0.33</span> · <span id="hud-g">1.0</span>G</div>
     </div>
 
     <div class="tape-panel tape-right">
@@ -57,6 +58,12 @@
         <g id="bank-pointer">
           <polygon points="0,-142 -6,-131 6,-131" fill="#7ef9c6"/>
         </g>
+      </g>
+      <g id="ils-bars" class="hidden">
+        <line x1="518" y1="188" x2="518" y2="312" stroke="rgba(92,225,230,0.45)" stroke-width="1.5"/>
+        <circle id="ils-gs-dot" cx="518" cy="250" r="5" fill="#ffd166"/>
+        <line x1="338" y1="342" x2="462" y2="342" stroke="rgba(92,225,230,0.45)" stroke-width="1.5"/>
+        <circle id="ils-loc-dot" cx="400" cy="342" r="5" fill="#7ef9c6"/>
       </g>
       <g id="fpv-marker" transform="translate(400, 250)">
         <circle cx="0" cy="0" r="9" fill="none" stroke="#7ef9c6" stroke-width="2"/>

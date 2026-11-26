@@ -129,6 +129,18 @@ export function createMissionManager(scene) {
     beacon.position.y = g.radius + 3;
     gateGroup.add(beacon);
 
+    // Directional guide chevrons around ring perimeter
+    for (let c = 0; c < 4; c += 1) {
+      const angle = (c / 4) * Math.PI * 2 + Math.PI / 4;
+      const chev = new THREE.Mesh(
+        new THREE.ConeGeometry(2.6, 7.5, 4),
+        new THREE.MeshBasicMaterial({ color: 0xffd166 })
+      );
+      chev.position.set(Math.cos(angle) * (g.radius + 4), Math.sin(angle) * (g.radius + 4), -4);
+      chev.rotation.x = -Math.PI / 2;
+      gateGroup.add(chev);
+    }
+
     group.add(gateGroup);
     return { ...g, mesh: gateGroup, ringMat, innerMat, cleared: false };
   }

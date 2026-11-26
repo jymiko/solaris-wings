@@ -127,7 +127,14 @@ export function stageShot(shotName, ctx) {
   const simInput = { pitch: 0.02, roll: -0.06, yaw: 0, throttleUp: false, throttleDown: false, afterburner: true, airbrake: false, dropPressed: false };
   for (let i = 0; i < 65; i += 1) {
     stepFlightPhysics(state, simInput, 1 / 60);
-    ctx.aircraft.updateVisuals(state, { knots: state.speed * 1.94, altFeet: state.position.y * 3.28, headingDeg: 24 }, false, i / 60);
+    ctx.aircraft.updateVisuals(
+      state,
+      { knots: state.speed * 1.94, altFeet: state.position.y * 3.28, headingDeg: 24 },
+      false,
+      i / 60,
+      missionMgr.getActiveWaypoint(),
+      missionMgr.getRadarTargets()
+    );
     effects.update(1 / 60, state, ctx.aircraft, false);
   }
   return { mission, state, cockpitMode: false, screen: 'play', time: 1.5 };

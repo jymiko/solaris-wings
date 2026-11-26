@@ -156,31 +156,49 @@ function createRunwayProps(rwy) {
     papiLights.push(mat);
   }
 
+  // Sequenced ALSF approach lead-in lights extending ahead of threshold
+  const approachLights = [];
+  for (let d = 1; d <= 5; d += 1) {
+    const lz = rwy.length * 0.5 + d * 28;
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(8, 0.65, 1.2), mat);
+    bar.position.set(0, 0.45, lz);
+    group.add(bar);
+    approachLights.push(mat);
+  }
+
   // Control tower & hangar beside main runway
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xdad5cc, roughness: 0.75 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x35495e, roughness: 0.6, metalness: 0.2 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xdad5cc, roughness: 0.72 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x35495e, roughness: 0.55, metalness: 0.25 });
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0x7be0ff,
-    emissive: 0x1d4e66,
-    emissiveIntensity: 0.7,
-    roughness: 0.2,
+    emissive: 0x2a7b9b,
+    emissiveIntensity: 0.9,
+    roughness: 0.16,
   });
 
-  const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 5.5, 22, 8), wallMat);
+  const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 5.5, 22, 10), wallMat);
   towerBase.position.set(rwy.width * 0.5 + 24, 11, -30);
   towerBase.castShadow = true;
   towerBase.receiveShadow = true;
   group.add(towerBase);
 
-  const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 5.0, 5.2, 8), glassMat);
+  const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 5.0, 5.2, 10), glassMat);
   towerCab.position.set(rwy.width * 0.5 + 24, 23.5, -30);
   group.add(towerCab);
 
-  const towerRoof = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 1.2, 8), roofMat);
+  const towerRoof = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 1.2, 10), roofMat);
   towerRoof.position.set(rwy.width * 0.5 + 24, 26.6, -30);
   group.add(towerRoof);
 
-  const hangarMat = new THREE.MeshStandardMaterial({ color: 0xbec7d4, roughness: 0.7, metalness: 0.15 });
+  const radarDish = new THREE.Mesh(
+    new THREE.BoxGeometry(5.6, 1.1, 0.7),
+    new THREE.MeshStandardMaterial({ color: 0xffe08a, roughness: 0.4 })
+  );
+  radarDish.position.set(rwy.width * 0.5 + 24, 28.4, -30);
+  group.add(radarDish);
+
+  const hangarMat = new THREE.MeshStandardMaterial({ color: 0xc9d2de, roughness: 0.68, metalness: 0.15 });
   const hangar = new THREE.Mesh(new THREE.BoxGeometry(28, 11, 36), hangarMat);
   hangar.position.set(rwy.width * 0.5 + 30, 5.5, 28);
   hangar.castShadow = true;
@@ -201,15 +219,34 @@ function createRunwayProps(rwy) {
   stripe.position.set(rwy.width * 0.5 + 30, 8.6, 28);
   group.add(stripe);
 
-  return { group, papiLights, runway: rwy };
+  return { group, papiLights, approachLights, radarDish, runway: rwy };
+}
+
+function makeTerrainDetailTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e8e8e8';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2400; i += 1) {
+    const shade = 205 + ((i * 29) % 45);
+    ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+    ctx.fillRect((i * 53) % 256, (i * 97) % 256, 3, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(28, 28);
+  return tex;
 }
 
 function colorForElevation(y, slope) {
-  if (y < 2.8) return [0.78, 0.71, 0.52];
-  if (y < 48 && slope < 0.48) return [0.22, 0.44, 0.24];
-  if (y < 145 && slope < 0.62) return [0.28, 0.40, 0.22];
-  if (y < 250) return [0.35, 0.31, 0.28];
-  return [0.58, 0.44, 0.34];
+  if (y < 3.5) return [0.84, 0.76, 0.54];
+  if (y < 54 && slope < 0.45) return [0.19, 0.48, 0.25];
+  if (y < 148 && slope < 0.62) return [0.27, 0.44, 0.23];
+  if (y < 245) return [0.38, 0.33, 0.29];
+  return [0.66, 0.50, 0.38];
 }
 
 export function createTerrain(seed = 1) {
@@ -242,10 +279,11 @@ export function createTerrain(seed = 1) {
   const terrainMesh = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({
+      map: makeTerrainDetailTexture(),
       vertexColors: true,
-      roughness: 0.92,
+      roughness: 0.9,
       metalness: 0.02,
-      flatShading: true,
+      flatShading: false,
     })
   );
   terrainMesh.receiveShadow = true;
@@ -337,8 +375,13 @@ export function createTerrain(seed = 1) {
 
   function update(time, playerPos) {
     beam.parent.rotation.y = time * 0.9;
-    // Update PAPI lights on primary runway based on glideslope angle (~3.5 deg ideal)
+    const seq = Math.floor(time * 8) % 5;
     for (const bundle of runwayBundles) {
+      bundle.radarDish.rotation.y = time * 1.4;
+      for (let i = 0; i < bundle.approachLights.length; i += 1) {
+        const bright = (bundle.approachLights.length - 1 - i) === seq;
+        bundle.approachLights[i].color.setHex(bright ? 0xffffff : 0xffb648);
+      }
       const rwy = bundle.runway;
       const dx = playerPos.x - rwy.x;
       const dz = playerPos.z - rwy.z;

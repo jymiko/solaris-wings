@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
+process.umask(0o022);
+
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
@@ -20,13 +22,16 @@ function ensureReadableTree(dirPath: string): void {
 }
 
 mkdirSync(outDir, { recursive: true });
-cpSync(join(rootDir, 'game'), join(outDir, 'game'), { recursive: true });
-mkdirSync(join(outDir, 'screenshots'), { recursive: true });
+const outGame = join(outDir, 'game');
+const outShots = join(outDir, 'screenshots');
+cpSync(join(rootDir, 'game'), outGame, { recursive: true });
+mkdirSync(outShots, { recursive: true });
 if (existsSync(join(rootDir, 'screenshots'))) {
-  cpSync(join(rootDir, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
+  cpSync(join(rootDir, 'screenshots'), outShots, { recursive: true });
 }
 
-ensureReadableTree(outDir);
+ensureReadableTree(outGame);
+ensureReadableTree(outShots);
 
 const dossier = buildDossier(outDir, {
   text_max_bytes: 163840,

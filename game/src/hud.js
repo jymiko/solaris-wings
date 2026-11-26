@@ -57,14 +57,19 @@ export function createHud(callbacks) {
   const pauseOverlay = document.getElementById('pause-overlay');
 
   const compassTape = document.getElementById('compass-tape');
+  const compassBug = document.getElementById('compass-bug');
   const hudHdg = document.getElementById('hud-hdg');
   const hudMissionName = document.getElementById('hud-mission-name');
   const hudObjective = document.getElementById('hud-objective');
   const hudSpd = document.getElementById('hud-spd');
   const hudMach = document.getElementById('hud-mach');
+  const hudG = document.getElementById('hud-g');
   const hudAlt = document.getElementById('hud-alt');
   const hudAgl = document.getElementById('hud-agl');
   const hudVsi = document.getElementById('hud-vsi');
+  const ilsBars = document.getElementById('ils-bars');
+  const ilsGsDot = document.getElementById('ils-gs-dot');
+  const ilsLocDot = document.getElementById('ils-loc-dot');
   const pitchLadder = document.getElementById('pitch-ladder');
   const bankPointer = document.getElementById('bank-pointer');
   const targetDiamond = document.getElementById('target-diamond');
@@ -233,6 +238,7 @@ export function createHud(callbacks) {
   }
 
   function update(state, telemetry, mission, waypoint, radarTargets, camera, cockpitMode) {
+    hudRoot.classList.toggle('cockpit-active', Boolean(cockpitMode));
     hudMissionName.textContent = mission.name.toUpperCase();
     const distM = Math.round(Math.hypot(waypoint.x - state.position.x, waypoint.z - state.position.z));
     hudObjective.textContent = `${waypoint.label} · ${distM.toLocaleString()} m`;
@@ -242,13 +248,32 @@ export function createHud(callbacks) {
     const tapePx = -((telemetry.headingDeg + 60) / 15) * 36 - 18;
     compassTape.style.transform = `translateX(${tapePx}px)`;
 
+    const bearingRad = Math.atan2(waypoint.x - state.position.x, -(waypoint.z - state.position.z));
+    const bearingDeg = ((bearingRad * 180) / Math.PI + 360) % 360;
+    const relBearing = ((bearingDeg - telemetry.headingDeg + 540) % 360) - 180;
+    const bugOffset = Math.max(-135, Math.min(135, (relBearing / 15) * 36));
+    compassBug.style.left = `calc(50% + ${bugOffset.toFixed(1)}px)`;
+
     hudSpd.textContent = String(Math.round(telemetry.knots)).padStart(3, '0');
     hudMach.textContent = (telemetry.knots / 661).toFixed(2);
+    const gLoad = 1 + Math.abs(state.roll) * 0.65 + Math.max(-0.4, state.pitchInput * 0.9);
+    hudG.textContent = gLoad.toFixed(1);
     hudAlt.textContent = String(Math.round(telemetry.altFeet)).padStart(4, '0');
     hudAgl.textContent = String(Math.round(telemetry.aglFeet));
     hudVsi.textContent = `${telemetry.vsiFpm >= 0 ? '+' : ''}${Math.round(telemetry.vsiFpm)}`;
     renderVerticalTape(spdTicksEl, telemetry.knots, 20, 1.35, 3);
     renderVerticalTape(altTicksEl, telemetry.altFeet, 100, 0.27, 4);
+
+    if (waypoint.kind === 'RUNWAY') {
+      ilsBars.classList.remove('hidden');
+      const idealAlt = waypoint.y + distM * Math.tan((3.5 * Math.PI) / 180);
+      const gsErr = Math.max(-52, Math.min(52, (state.position.y - idealAlt) * 1.4));
+      const locErr = Math.max(-52, Math.min(52, relBearing * 2.2));
+      ilsGsDot.setAttribute('cy', String(250 + gsErr));
+      ilsLocDot.setAttribute('cx', String(400 + locErr));
+    } else {
+      ilsBars.classList.add('hidden');
+    }
 
     const pitchDeg = (state.pitch * 180) / Math.PI;
     const rollDeg = (state.roll * 180) / Math.PI;

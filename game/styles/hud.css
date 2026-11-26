@@ -42,6 +42,10 @@ html, body {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
+.hud.cockpit-active .hud-bottom {
+  display: none;
+}
+
 .hud-top {
   position: absolute;
   top: 14px;
@@ -89,6 +93,16 @@ html, body {
   letter-spacing: 0.5px;
 }
 
+.compass-bug {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--hud-amber);
+}
+
 .compass-readout {
   margin-top: 2px;
   font-size: 13px;
@@ -123,7 +137,7 @@ html, body {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 112px;
+  width: 132px;
   background: var(--bg-glass);
   border: 1px solid var(--border-glass);
   border-radius: 10px;

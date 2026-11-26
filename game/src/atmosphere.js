@@ -28,13 +28,15 @@ void main() {
 const WATER_VERT = `
 uniform float uTime;
 varying vec3 vWorldPos;
-varying float vWave;
+varying vec2 vWaveSlope;
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  float wave = sin(wp.x * 0.035 + uTime * 1.4) * 0.35 + cos(wp.z * 0.045 - uTime * 1.1) * 0.35;
-  wp.y += wave;
+  float w1 = sin(wp.x * 0.032 + uTime * 1.5);
+  float w2 = cos(wp.z * 0.044 - uTime * 1.15);
+  float w3 = sin((wp.x + wp.z) * 0.075 + uTime * 2.1) * 0.35;
+  wp.y += (w1 + w2) * 0.36 + w3;
   vWorldPos = wp.xyz;
-  vWave = wave;
+  vWaveSlope = vec2(cos(wp.x * 0.032 + uTime * 1.5) * 0.08, -sin(wp.z * 0.044 - uTime * 1.15) * 0.08);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
@@ -45,15 +47,16 @@ uniform vec3 uSunDir;
 uniform vec3 uFogColor;
 uniform float uFogDensity;
 varying vec3 vWorldPos;
-varying float vWave;
+varying vec2 vWaveSlope;
 void main() {
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  vec3 normal = normalize(vec3(-vWave * 0.14, 1.0, vWave * 0.12));
-  float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
-  vec3 base = mix(uDeepColor, uShallowColor, 0.25 + fresnel * 0.75);
+  vec3 normal = normalize(vec3(-vWaveSlope.x, 1.0, -vWaveSlope.y));
+  float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 2.8);
+  vec3 base = mix(uDeepColor, uShallowColor, 0.28 + fresnel * 0.72);
   vec3 halfVec = normalize(normalize(uSunDir) + viewDir);
-  float spec = pow(max(dot(normal, halfVec), 0.0), 96.0);
-  vec3 color = base + vec3(1.0, 0.82, 0.54) * spec * 1.15;
+  float spec = pow(max(dot(normal, halfVec), 0.0), 120.0);
+  float broad = pow(max(dot(normal, halfVec), 0.0), 18.0);
+  vec3 color = base + vec3(1.0, 0.85, 0.56) * (spec * 1.45 + broad * 0.22);
   float dist = length(cameraPosition - vWorldPos);
   float fog = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
   color = mix(color, uFogColor, clamp(fog, 0.0, 1.0));
@@ -113,17 +116,17 @@ export function createAtmosphere(scene, presetName = 'golden', seed = 1) {
   water.position.y = WORLD.seaLevel;
   scene.add(water);
 
-  // Volumetric-style low-poly cumulus cloud clusters
+  // Warm backlit sunlit cumulus cloud clusters
   const clouds = new THREE.Group();
   const cloudMat = new THREE.MeshStandardMaterial({
-    color: 0xfff0dc,
-    emissive: 0x503329,
-    emissiveIntensity: 0.25,
-    roughness: 0.95,
+    color: 0xfff5e8,
+    emissive: 0xa66e54,
+    emissiveIntensity: 0.45,
+    roughness: 0.96,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.86,
   });
-  const puffGeo = new THREE.IcosahedronGeometry(1, 1);
+  const puffGeo = new THREE.IcosahedronGeometry(1, 2);
   const rng = createRng(seed * 31 + 3);
   for (let i = 0; i < 42; i += 1) {
     const cluster = new THREE.Group();

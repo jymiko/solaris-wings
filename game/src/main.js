@@ -58,12 +58,12 @@ function applyCamera(instant = false, customOffset = null) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(state.quaternion);
 
   if (cockpitMode) {
-    const eyeOffset = new THREE.Vector3(0, 0.72, -1.58).applyQuaternion(state.quaternion);
-    const lookPoint = state.position.clone().addScaledVector(forward, 120).addScaledVector(up, -7.8);
+    const eyeOffset = new THREE.Vector3(0, 0.75, -1.50).applyQuaternion(state.quaternion);
+    const lookPoint = state.position.clone().addScaledVector(forward, 120).addScaledVector(up, -9.2);
     camera.position.copy(state.position).add(eyeOffset);
     camera.up.copy(up);
     camera.lookAt(lookPoint);
-    camera.fov = 74;
+    camera.fov = 76;
     camera.updateProjectionMatrix();
     return;
   }
@@ -172,6 +172,7 @@ if (shotName) {
 
   const telemetry = getTelemetry(state);
   const waypoint = missionMgr.getActiveWaypoint();
+  const radarTargets = missionMgr.getRadarTargets();
   const customCam =
     shotName === 'cover'
       ? new THREE.Vector3(4.2, 3.8, 14.5)
@@ -180,7 +181,7 @@ if (shotName) {
         : null;
 
   applyCamera(true, customCam);
-  aircraft.updateVisuals(state, telemetry, cockpitMode, simTime);
+  aircraft.updateVisuals(state, telemetry, cockpitMode, simTime, waypoint, radarTargets);
   terrain.update(simTime, state.position);
   atmosphere.update(simTime, state.position);
   hud.setScreen(
@@ -188,7 +189,7 @@ if (shotName) {
     staged.screen === 'debrief' ? state.debrief : null,
     activeMission
   );
-  hud.update(state, telemetry, activeMission, waypoint, missionMgr.getRadarTargets(), camera, cockpitMode);
+  hud.update(state, telemetry, activeMission, waypoint, radarTargets, camera, cockpitMode);
   renderer.render(scene, camera);
   window.__SHOT_READY = true;
 } else {
@@ -232,13 +233,14 @@ if (shotName) {
 
       const telemetry = getTelemetry(state);
       const waypoint = missionMgr.getActiveWaypoint();
+      const radarTargets = missionMgr.getRadarTargets();
       applyCamera(false);
-      aircraft.updateVisuals(state, telemetry, cockpitMode, simTime);
+      aircraft.updateVisuals(state, telemetry, cockpitMode, simTime, waypoint, radarTargets);
       effects.update(dt, state, aircraft, cockpitMode);
       terrain.update(simTime, state.position);
       atmosphere.update(simTime, state.position);
       audio.update(dt, state);
-      hud.update(state, telemetry, activeMission, waypoint, missionMgr.getRadarTargets(), camera, cockpitMode);
+      hud.update(state, telemetry, activeMission, waypoint, radarTargets, camera, cockpitMode);
       renderer.render(scene, camera);
     } else {
       renderer.render(scene, camera);
