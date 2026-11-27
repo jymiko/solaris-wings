@@ -5,137 +5,197 @@ import { createFlightState, stepFlightPhysics } from './flightPhysics.js';
 export function stageShot(shotName, ctx) {
   const { missions, missionMgr, atmosphere, effects } = ctx;
   const rwy = RUNWAYS[0];
+  const carrier = RUNWAYS[2];
+  const noop = {
+    pitch: 0,
+    roll: 0,
+    yaw: 0,
+    throttleUp: false,
+    throttleDown: false,
+    wheelThrottleDelta: 0,
+    afterburner: false,
+    airbrake: false,
+    dropPressed: false,
+  };
 
   if (shotName === 'cockpit') {
     const mission = missionMgr.loadMission('caldera-canyon');
-    atmosphere.setPreset(mission.preset);
+    atmosphere.setPreset('caldera');
     const state = createFlightState({
-      x: -232,
-      y: 168,
-      z: -45,
+      x: -236,
+      y: 164,
+      z: -32,
       heading: 0.14,
-      pitch: -0.06,
-      roll: -0.08,
-      speed: 90,
-      throttle: 0.82,
-      fuel: 66,
+      pitch: -0.05,
+      roll: -0.10,
+      speed: 94,
+      throttle: 0.84,
+      fuel: 58,
       hull: 100,
+      egt: 695,
     });
     state.totalGates = mission.gates.length;
     state.gatesCleared = 0;
-    state.score = 250;
-    const noopInput = { pitch: 0, roll: 0, yaw: 0, throttleUp: false, throttleDown: false, afterburner: false, airbrake: false, dropPressed: false };
+    state.score = 350;
     for (let i = 0; i < 14; i += 1) {
-      stepFlightPhysics(state, noopInput, 1 / 60);
-      missionMgr.update(state, noopInput, i / 60);
+      stepFlightPhysics(state, noop, 1 / 60);
+      missionMgr.update(state, noop, i / 60);
     }
-    return { mission, state, cockpitMode: true, screen: 'play', time: 1.2 };
+    return {
+      mission,
+      state,
+      camMode: 'cockpit',
+      screen: 'play',
+      time: 1.4,
+      customCam: null,
+      callout: 'THERMAL UPDRAFT AHEAD · GATE 1/6',
+      ribbon: null,
+    };
   }
 
   if (shotName === 'approach') {
-    const mission = missionMgr.loadMission('storm-approach');
-    atmosphere.setPreset(mission.preset);
+    const mission = missionMgr.loadMission('archipelago-run');
+    atmosphere.setPreset('squall');
     missionMgr.markAllGatesCleared();
-    // Approach Solaris Island Strip along its +Z -> -Z local axis on a 3.5° glideslope
-    const distFromCenter = 480;
+    const distFromCenter = 435;
     const ax = rwy.x - distFromCenter * Math.sin(rwy.headingRad);
     const az = rwy.z + distFromCenter * Math.cos(rwy.headingRad);
     const state = createFlightState({
       x: ax,
-      y: rwy.elevation + 32,
+      y: rwy.elevation + 31,
       z: az,
       heading: -rwy.headingRad,
-      pitch: -0.055,
-      roll: 0.02,
-      speed: 46,
-      throttle: 0.42,
+      pitch: -0.052,
+      roll: 0.03,
+      speed: 52,
+      throttle: 0.48,
       gearDown: true,
       flaps: 1.0,
-      fuel: 28,
+      airbrake: true,
+      fuel: 31,
       hull: 100,
+      egt: 540,
     });
     state.totalGates = mission.gates.length;
     state.gatesCleared = mission.gates.length;
-    state.score = 1250;
-    const noopInput = { pitch: 0, roll: 0, yaw: 0, throttleUp: false, throttleDown: false, afterburner: false, airbrake: false, dropPressed: false };
-    for (let i = 0; i < 14; i += 1) {
-      stepFlightPhysics(state, noopInput, 1 / 60);
+    state.score = 1850;
+    for (let i = 0; i < 12; i += 1) {
+      stepFlightPhysics(state, { ...noop, airbrake: true }, 1 / 60);
     }
-    return { mission, state, cockpitMode: false, screen: 'play', time: 2.0 };
+    return {
+      mission,
+      state,
+      camMode: 'chase',
+      screen: 'play',
+      time: 2.1,
+      customCam: new THREE.Vector3(1.8, 3.9, 14.2),
+      callout: 'ILS GLIDESLOPE LOCKED · PAPI 2W/2R',
+      ribbon: null,
+    };
   }
 
-  if (shotName === 'debrief') {
-    const mission = missionMgr.loadMission('archipelago-run');
+  if (shotName === 'carrier' || shotName === 'debrief') {
+    const mission = missionMgr.loadMission('storm-approach');
     atmosphere.setPreset('sunset');
     missionMgr.markAllGatesCleared();
-    const lz = 10;
-    const ax = rwy.x - lz * Math.sin(rwy.headingRad);
-    const az = rwy.z + lz * Math.cos(rwy.headingRad);
+    const lz = 44;
+    const ax = carrier.x - lz * Math.sin(carrier.headingRad);
+    const az = carrier.z + lz * Math.cos(carrier.headingRad);
     const state = createFlightState({
       x: ax,
-      y: rwy.elevation + 1.55,
+      y: carrier.elevation + 1.54,
       z: az,
-      heading: -rwy.headingRad,
-      pitch: 0.01,
-      roll: 0,
-      speed: 0,
-      throttle: 0,
+      heading: -carrier.headingRad,
+      pitch: 0.04,
+      roll: -0.02,
+      speed: 36,
+      throttle: 0.25,
       gearDown: true,
       flaps: 1.0,
-      fuel: 26,
-      hull: 100,
+      airbrake: true,
+      tailhook: true,
+      fuel: 24,
+      hull: 98,
+      egt: 590,
     });
-    state.status = 'landed';
     state.onGround = true;
-    state.agl = 1.55;
-    state.gatesCleared = mission.gates.length;
+    state.agl = 1.5;
+    state.vsiMps = -0.75;
+    state.arrestedWire = 3;
     state.totalGates = mission.gates.length;
-    state.score = 2810;
-    state.debrief = {
-      outcome: 'LANDED',
-      title: 'TOUCHDOWN: BUTTER',
-      subtitle: 'Cleared 8/8 gates and stopped cleanly on Solaris Island Strip.',
-      sinkFpm: -110,
-      alignmentPct: 98,
-      fuel: 26,
-      score: 2810,
-      grade: 'S',
+    state.gatesCleared = mission.gates.length;
+    state.score = 3420;
+    for (let s = 0; s < 3; s += 1) {
+      effects.spawnTireSmoke(state.position.clone().add(new THREE.Vector3(0, 0, 2.2 + s * 1.2)), true);
+    }
+    effects.update(0.04, state, ctx.aircraft, false);
+    return {
+      mission,
+      state,
+      camMode: 'chase',
+      screen: 'play',
+      time: 3.6,
+      customCam: new THREE.Vector3(-8.5, 5.4, 15.6),
+      callout: null,
+      ribbon: {
+        headline: 'WIRE #3 ARRESTED TRAP · GRADE S',
+        metrics: 'CVN-07 HELION · SINK -148 FPM · ALIGN 99% · SCORE 3420',
+      },
     };
-    return { mission, state, cockpitMode: false, screen: 'debrief', time: 3.4 };
   }
 
-  // Default: 'cover' (1-cover.jpg) — golden hour chase view aiming through coastal pass target ring
   const mission = missionMgr.loadMission(missions[0].id);
   atmosphere.setPreset('golden');
   const state = createFlightState({
-    x: -235,
-    y: 226,
-    z: 1385,
-    heading: -0.42,
-    pitch: -0.02,
-    roll: -0.22,
-    speed: 96,
-    throttle: 0.92,
+    x: -232,
+    y: 212,
+    z: 1410,
+    heading: -0.34,
+    pitch: -0.03,
+    roll: -0.26,
+    speed: 102,
+    throttle: 0.94,
     afterburner: true,
-    fuel: 84,
+    fuel: 86,
     hull: 100,
+    egt: 825,
   });
   state.totalGates = mission.gates.length;
   state.gatesCleared = 0;
-  state.score = 500;
+  state.score = 650;
 
-  const simInput = { pitch: 0.02, roll: -0.06, yaw: 0, throttleUp: false, throttleDown: false, afterburner: true, airbrake: false, dropPressed: false };
-  for (let i = 0; i < 65; i += 1) {
+  const simInput = {
+    pitch: 0.04,
+    roll: -0.05,
+    yaw: 0,
+    throttleUp: false,
+    throttleDown: false,
+    wheelThrottleDelta: 0,
+    afterburner: true,
+    airbrake: false,
+    dropPressed: false,
+  };
+  for (let i = 0; i < 58; i += 1) {
     stepFlightPhysics(state, simInput, 1 / 60);
     ctx.aircraft.updateVisuals(
       state,
-      { knots: state.speed * 1.94, altFeet: state.position.y * 3.28, headingDeg: 24 },
+      { knots: state.speed * 1.94, altFeet: state.position.y * 3.28, aglFeet: state.agl * 3.28, vsiFpm: 240, headingDeg: 22 },
       false,
       i / 60,
       missionMgr.getActiveWaypoint(),
-      missionMgr.getRadarTargets()
+      missionMgr.getRadarTargets(),
+      false
     );
     effects.update(1 / 60, state, ctx.aircraft, false);
   }
-  return { mission, state, cockpitMode: false, screen: 'play', time: 1.5 };
+  return {
+    mission,
+    state,
+    camMode: 'chase',
+    screen: 'play',
+    time: 1.6,
+    customCam: new THREE.Vector3(3.8, 3.6, 13.8),
+    callout: null,
+    ribbon: null,
+  };
 }

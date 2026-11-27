@@ -1,83 +1,91 @@
 import * as THREE from '../vendor/three.module.min.js';
-import { RUNWAYS } from './config.js';
+import { BRIDGE, RUNWAYS } from './config.js';
 import { getTerrainHeight } from './terrain.js';
 
 export const MISSIONS = [
   {
     id: 'archipelago-run',
-    name: 'Archipelago Ring Run',
+    name: 'Archipelago Bridge & Ring Blitz',
     badge: 'GOLDEN HOUR',
     preset: 'golden',
     runwayIndex: 0,
-    startFuel: 100,
+    startFuel: 96,
     needsDrop: false,
-    description: 'Thread 8 elevated coastal & ridge gates at golden hour, then land cleanly on Solaris Strip.',
-    spawn: { x: -340, y: 245, z: 1580, heading: -0.22, pitch: -0.02, roll: -0.14, speed: 84, throttle: 0.78 },
+    hasCargo: false,
+    tailhookStart: false,
+    description: 'Thread Solaris Strait Bridge & 8 coastal pylon rings with clean G-discipline, then land on RWY 04.',
+    spawn: { x: -335, y: 235, z: 1580, heading: -0.22, pitch: -0.02, roll: -0.14, speed: 86, throttle: 0.80 },
     gates: [
-      { x: -120, y: 215, z: 1120, heading: -0.18, radius: 42 },
-      { x: 180, y: 225, z: 580, heading: -0.28, radius: 40 },
-      { x: 340, y: 260, z: 60, heading: 0.12, radius: 40 },
-      { x: 140, y: 295, z: -420, heading: 0.55, radius: 38 },
-      { x: -340, y: 255, z: -720, heading: 1.05, radius: 38 },
-      { x: -860, y: 210, z: -480, heading: 2.35, radius: 40 },
-      { x: -720, y: 175, z: 120, heading: 2.95, radius: 42 },
-      { x: -240, y: 115, z: 320, heading: 3.35, radius: 44 },
+      { x: -130, y: 188, z: 1140, heading: -0.20, radius: 42 },
+      { x: 175, y: 215, z: 590, heading: -0.28, radius: 40 },
+      { x: 340, y: 255, z: 60, heading: 0.12, radius: 40 },
+      { x: 140, y: 288, z: -420, heading: 0.55, radius: 38 },
+      { x: -340, y: 250, z: -720, heading: 1.05, radius: 38 },
+      { x: -860, y: 205, z: -480, heading: 2.35, radius: 40 },
+      { x: -720, y: 172, z: 120, heading: 2.95, radius: 42 },
+      { x: -210, y: 112, z: 360, heading: 3.32, radius: 44 },
     ],
   },
   {
     id: 'caldera-canyon',
-    name: 'Caldera Canyon Recon',
-    badge: 'HIGH-SUN',
+    name: 'Caldera Thermal & Radar Recon',
+    badge: 'LOW FUEL · THERMALS',
     preset: 'caldera',
     runwayIndex: 1,
-    startFuel: 72,
+    startFuel: 58,
     needsDrop: false,
-    description: 'Dive through the volcanic caldera canyon gates with tight fuel reserves and land at North Outpost.',
-    spawn: { x: -205, y: 185, z: 140, heading: 0.18, pitch: -0.04, roll: 0.12, speed: 88, throttle: 0.74 },
+    hasCargo: false,
+    tailhookStart: false,
+    description: 'Ride volcanic thermal updrafts on 58% fuel reserve, scan 6 canyon gates, and land at North Outpost.',
+    spawn: { x: -205, y: 182, z: 140, heading: 0.18, pitch: -0.04, roll: 0.12, speed: 88, throttle: 0.72 },
     gates: [
-      { x: -260, y: 125, z: -260, heading: 0.14, radius: 38 },
-      { x: -305, y: 198, z: -560, heading: -0.18, radius: 36 },
-      { x: -192, y: 135, z: -860, heading: -0.48, radius: 36 },
-      { x: -17, y: 110, z: -1160, heading: 0.45, radius: 38 },
-      { x: -240, y: 165, z: -1460, heading: 1.05, radius: 38 },
-      { x: -580, y: 155, z: -1420, heading: 1.48, radius: 40 },
+      { x: -255, y: 128, z: -260, heading: 0.14, radius: 38 },
+      { x: -298, y: 196, z: -560, heading: -0.18, radius: 36 },
+      { x: -188, y: 138, z: -860, heading: -0.46, radius: 36 },
+      { x: -22, y: 116, z: -1150, heading: 0.45, radius: 38 },
+      { x: -240, y: 168, z: -1450, heading: 1.05, radius: 38 },
+      { x: -580, y: 155, z: -1410, heading: 1.48, radius: 40 },
     ],
   },
   {
     id: 'storm-approach',
-    name: 'Storm Island Approach',
-    badge: 'CROSSWIND',
+    name: 'Squall Crosswind & Carrier Trap',
+    badge: 'CARRIER OPS · 25KT',
     preset: 'squall',
-    runwayIndex: 0,
-    startFuel: 54,
+    runwayIndex: 2,
+    startFuel: 52,
     needsDrop: false,
-    description: 'Navigate ridge beacons in coastal crosswinds and fly a PAPI-guided final approach on low fuel.',
-    spawn: { x: 860, y: 310, z: -580, heading: 2.48, pitch: -0.03, roll: -0.18, speed: 78, throttle: 0.68 },
+    hasCargo: false,
+    tailhookStart: true,
+    description: 'Battle rain squalls & crosswind gusts through 5 beacons, deploy hook [T], and trap on CVN-07 Helion.',
+    spawn: { x: 460, y: 270, z: 340, heading: 2.35, pitch: -0.03, roll: -0.18, speed: 80, throttle: 0.68 },
     gates: [
-      { x: 580, y: 265, z: -240, heading: 2.62, radius: 40 },
-      { x: 340, y: 225, z: 180, heading: 2.85, radius: 40 },
-      { x: 160, y: 165, z: 540, heading: 3.10, radius: 42 },
-      { x: -140, y: 118, z: 1480, heading: 0.28, radius: 44 },
-      { x: -68, y: 68, z: 1200, heading: 0.28, radius: 42 },
+      { x: 740, y: 225, z: 760, heading: 2.50, radius: 42 },
+      { x: 980, y: 190, z: 1280, heading: 2.75, radius: 42 },
+      { x: 1180, y: 155, z: 1880, heading: 3.15, radius: 42 },
+      { x: 1245, y: 98, z: 2390, heading: 0.58, radius: 42 },
+      { x: 1385, y: 58, z: 2180, heading: 0.58, radius: 40 },
     ],
   },
   {
     id: 'thermal-rescue',
-    name: 'Thermal Beacon Rescue',
-    badge: 'SUNSET DROP',
+    name: 'Sunset Harbor Supply & Rescue',
+    badge: 'HEAVY CARGO [X]',
     preset: 'sunset',
     runwayIndex: 0,
-    startFuel: 88,
+    startFuel: 82,
     needsDrop: true,
-    dropZone: { x: 1240, y: 68, z: -480, radius: 95 },
-    description: 'Cross volcanic thermal ridges, release emergency supplies [X] over East Harbor, then return home.',
-    spawn: { x: 160, y: 240, z: 640, heading: -0.82, pitch: 0.03, roll: 0.14, speed: 82, throttle: 0.76 },
+    hasCargo: true,
+    tailhookStart: false,
+    dropZone: { x: 1220, y: 68, z: -480, radius: 100 },
+    description: 'Haul heavy rescue pod over volcanic ridges, drop parachute crate [X] onto East Harbor flare, and RTB.',
+    spawn: { x: 160, y: 238, z: 640, heading: -0.82, pitch: 0.03, roll: 0.14, speed: 84, throttle: 0.78 },
     gates: [
-      { x: 480, y: 265, z: 320, heading: -0.78, radius: 42 },
-      { x: 860, y: 245, z: -40, heading: -0.72, radius: 42 },
-      { x: 1160, y: 170, z: -360, heading: -0.52, radius: 45 },
-      { x: 760, y: 220, z: 180, heading: 2.25, radius: 44 },
-      { x: 320, y: 165, z: 680, heading: 2.52, radius: 44 },
+      { x: 480, y: 262, z: 320, heading: -0.78, radius: 42 },
+      { x: 860, y: 242, z: -40, heading: -0.72, radius: 42 },
+      { x: 1155, y: 168, z: -355, heading: -0.52, radius: 45 },
+      { x: 760, y: 215, z: 180, heading: 2.25, radius: 44 },
+      { x: 290, y: 158, z: 680, heading: 2.55, radius: 44 },
     ],
   },
 ];
@@ -87,6 +95,7 @@ export function createMissionManager(scene) {
   scene.add(group);
 
   let gates = [];
+  let guideChevrons = [];
   let activeMission = MISSIONS[0];
   let currentIndex = 0;
   let dropMesh = null;
@@ -97,6 +106,7 @@ export function createMissionManager(scene) {
       group.remove(group.children[0]);
     }
     gates = [];
+    guideChevrons = [];
     dropMesh = null;
   }
 
@@ -108,66 +118,98 @@ export function createMissionManager(scene) {
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xffd166,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
     });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(g.radius, 1.35, 10, 32), ringMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(g.radius, 1.45, 12, 40), ringMat);
     gateGroup.add(ring);
 
     const innerMat = new THREE.MeshBasicMaterial({
       color: 0x5ce1e6,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.28,
       side: THREE.DoubleSide,
+      depthWrite: false,
     });
-    const inner = new THREE.Mesh(new THREE.RingGeometry(g.radius - 3.5, g.radius - 1.2, 32), innerMat);
+    const inner = new THREE.Mesh(new THREE.RingGeometry(g.radius - 3.8, g.radius - 1.3, 40), innerMat);
     gateGroup.add(inner);
 
-    const beacon = new THREE.Mesh(
-      new THREE.SphereGeometry(2.6, 10, 10),
+    const topBeacon = new THREE.Mesh(
+      new THREE.OctahedronGeometry(3.2, 0),
       new THREE.MeshBasicMaterial({ color: 0x7ef9c6 })
     );
-    beacon.position.y = g.radius + 3;
-    gateGroup.add(beacon);
+    topBeacon.position.y = g.radius + 4.2;
+    gateGroup.add(topBeacon);
 
-    // Directional guide chevrons around ring perimeter
     for (let c = 0; c < 4; c += 1) {
       const angle = (c / 4) * Math.PI * 2 + Math.PI / 4;
-      const chev = new THREE.Mesh(
-        new THREE.ConeGeometry(2.6, 7.5, 4),
+      const bracket = new THREE.Mesh(
+        new THREE.ConeGeometry(2.8, 8.2, 4),
         new THREE.MeshBasicMaterial({ color: 0xffd166 })
       );
-      chev.position.set(Math.cos(angle) * (g.radius + 4), Math.sin(angle) * (g.radius + 4), -4);
-      chev.rotation.x = -Math.PI / 2;
-      gateGroup.add(chev);
+      bracket.position.set(Math.cos(angle) * (g.radius + 4.5), Math.sin(angle) * (g.radius + 4.5), -3.5);
+      bracket.rotation.x = -Math.PI / 2;
+      gateGroup.add(bracket);
     }
 
     group.add(gateGroup);
     return { ...g, mesh: gateGroup, ringMat, innerMat, cleared: false };
   }
 
+  function buildFlightTunnel(gateList) {
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x7ef9c6,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+    });
+    const geo = new THREE.TorusGeometry(8.5, 0.55, 6, 4);
+    for (let i = 0; i < gateList.length - 1; i += 1) {
+      const a = gateList[i];
+      const b = gateList[i + 1];
+      for (const frac of [0.35, 0.68]) {
+        const m = new THREE.Mesh(geo, mat.clone());
+        m.position.set(
+          a.x + (b.x - a.x) * frac,
+          a.y + (b.y - a.y) * frac,
+          a.z + (b.z - a.z) * frac
+        );
+        m.lookAt(b.x, b.y, b.z);
+        group.add(m);
+        guideChevrons.push({ mesh: m, segIndex: i });
+      }
+    }
+  }
+
   function buildDropZone(dz) {
-    const groundY = Math.max(4, getTerrainHeight(dz.x, dz.z));
+    const groundY = Math.max(2, getTerrainHeight(dz.x, dz.z));
     const dzGroup = new THREE.Group();
     dzGroup.position.set(dz.x, groundY + 1.5, dz.z);
 
     const pad = new THREE.Mesh(
-      new THREE.RingGeometry(dz.radius * 0.42, dz.radius * 0.52, 32),
+      new THREE.RingGeometry(dz.radius * 0.36, dz.radius * 0.50, 36),
       new THREE.MeshBasicMaterial({ color: 0xff6b6b, side: THREE.DoubleSide })
     );
     pad.rotation.x = -Math.PI / 2;
     dzGroup.add(pad);
 
+    const innerPad = new THREE.Mesh(
+      new THREE.RingGeometry(dz.radius * 0.14, dz.radius * 0.22, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide })
+    );
+    innerPad.rotation.x = -Math.PI / 2;
+    dzGroup.add(innerPad);
+
     const pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(3, 8, 220, 12, 1, true),
+      new THREE.CylinderGeometry(3.2, 9.5, 240, 14, 1, true),
       new THREE.MeshBasicMaterial({
         color: 0xff9f43,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.24,
         side: THREE.DoubleSide,
         depthWrite: false,
       })
     );
-    pillar.position.y = 110;
+    pillar.position.y = 120;
     dzGroup.add(pillar);
     group.add(dzGroup);
     return { ...dz, groundY, mesh: dzGroup };
@@ -177,6 +219,7 @@ export function createMissionManager(scene) {
     clearObjects();
     activeMission = MISSIONS.find((m) => m.id === missionId) ?? MISSIONS[0];
     gates = activeMission.gates.map(buildGateMesh);
+    buildFlightTunnel(activeMission.gates);
     currentIndex = 0;
     dropCompleted = !activeMission.needsDrop;
     if (activeMission.needsDrop && activeMission.dropZone) {
@@ -195,22 +238,38 @@ export function createMissionManager(scene) {
       } else if (i === currentIndex) {
         g.mesh.visible = true;
         g.ringMat.color.setHex(0xffd166);
-        g.ringMat.opacity = 0.95;
-        g.innerMat.opacity = 0.34 * pulse;
-        g.mesh.scale.setScalar(1 + Math.sin(time * 3.5) * 0.03);
+        g.ringMat.opacity = 0.96;
+        g.innerMat.opacity = 0.36 * pulse;
+        g.mesh.scale.setScalar(1 + Math.sin(time * 3.8) * 0.035);
       } else {
         g.mesh.visible = i <= currentIndex + 2;
         g.ringMat.color.setHex(0x5ce1e6);
-        g.ringMat.opacity = 0.42;
-        g.innerMat.opacity = 0.1;
+        g.ringMat.opacity = 0.45;
+        g.innerMat.opacity = 0.12;
         g.mesh.scale.setScalar(1);
       }
+    }
+    for (const ch of guideChevrons) {
+      ch.mesh.visible = ch.segIndex === currentIndex || ch.segIndex === currentIndex - 1;
     }
   }
 
   function update(state, input, time) {
     refreshStyles(time);
     let event = null;
+
+    if (!state.bridgeStuntDone) {
+      const dBridge = Math.hypot(state.position.x - BRIDGE.x, state.position.z - BRIDGE.z);
+      if (dBridge < 85 && state.position.y > 6 && state.position.y < BRIDGE.deckY - 2) {
+        state.bridgeStuntDone = true;
+        state.score += 400;
+        event = {
+          type: 'stunt',
+          pos: state.position.clone(),
+          callout: 'STRAIT BRIDGE UNDERPASS +400',
+        };
+      }
+    }
 
     if (currentIndex < gates.length) {
       const target = gates[currentIndex];
@@ -219,23 +278,34 @@ export function createMissionManager(scene) {
         state.position.y - target.y,
         state.position.z - target.z
       );
-      if (dist <= target.radius + 6) {
+      if (dist <= target.radius + 6.5) {
         target.cleared = true;
+        const centerPrecision = dist < target.radius * 0.45 ? 100 : 0;
         currentIndex += 1;
         state.gatesCleared = currentIndex;
-        state.score += 250;
-        event = { type: 'gate', pos: new THREE.Vector3(target.x, target.y, target.z) };
+        const pts = 250 + centerPrecision;
+        state.score += pts;
+        event = {
+          type: 'gate',
+          pos: new THREE.Vector3(target.x, target.y, target.z),
+          callout: centerPrecision > 0 ? `BULLSEYE GATE ${currentIndex}/${gates.length} +${pts}` : `GATE ${currentIndex}/${gates.length} CLEARED +${pts}`,
+        };
       }
     }
 
     if (activeMission.needsDrop && !dropCompleted && dropMesh) {
       const distHz = Math.hypot(state.position.x - dropMesh.x, state.position.z - dropMesh.z);
-      if (input.dropPressed && distHz <= dropMesh.radius + 25 && state.agl < 220) {
+      if (input.dropPressed && distHz <= dropMesh.radius + 30 && state.agl < 235) {
         dropCompleted = true;
         state.dropCompleted = true;
-        state.score += 500;
+        state.hasCargo = false;
+        state.score += 550;
         dropMesh.mesh.visible = false;
-        event = { type: 'drop', pos: state.position.clone() };
+        event = {
+          type: 'drop',
+          pos: state.position.clone(),
+          callout: 'SUPPLY POD ON TARGET +550 · AIRFRAME LIGHTENED',
+        };
       }
     }
 
@@ -265,10 +335,11 @@ export function createMissionManager(scene) {
     const rwy = RUNWAYS[activeMission.runwayIndex] ?? RUNWAYS[0];
     return {
       kind: 'RUNWAY',
-      label: `LAND ${rwy.code}`,
+      label: rwy.isCarrier ? `TRAP ${rwy.code}` : `LAND ${rwy.code}`,
       x: rwy.x,
       y: rwy.elevation + 8,
       z: rwy.z,
+      isCarrier: Boolean(rwy.isCarrier),
     };
   }
 
@@ -289,6 +360,9 @@ export function createMissionManager(scene) {
     for (const g of gates) {
       g.cleared = true;
       g.mesh.visible = false;
+    }
+    for (const ch of guideChevrons) {
+      ch.mesh.visible = false;
     }
     currentIndex = gates.length;
     dropCompleted = true;
